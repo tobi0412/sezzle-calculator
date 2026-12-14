@@ -39,11 +39,7 @@ Reused values must still preserve the full float64 value as required by ADR 0007
 Number conversion must respect this language's syntax; the accepted expression
 language must not silently expand to every input a conversion library accepts.
 
-## Open details
+## Related decisions and implementation
 
-[ADR 0010](0010-single-unary-sign-and-token-spacing.md) subsequently defines
-leading zeros, whitespace, and single unary signs.
-[ADR 0012](0012-finite-results-and-standard-underflow.md) defines overflow and
-underflow behavior. Exact error reporting, literal length limits, and the
-remaining frontend input behavior are undecided. The exact frontend encoding
-of retained results also remains to be specified.
+[ADR 0010](0010-single-unary-sign-and-token-spacing.md) covers leading zeros. The [editor](../../frontend/src/editor.ts) uses
+`String(result)` for continuation and [ADR 0035](0035-decimal-key-at-operand-start.md) for decimal entry.

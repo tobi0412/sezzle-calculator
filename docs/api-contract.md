@@ -9,8 +9,7 @@ and syntax positions are accepted in
 [ADR 0016](adr/0016-error-codes-and-syntax-positions.md). Explicit JSON content
 types and remaining HTTP errors are accepted in
 [ADR 0017](adr/0017-explicit-json-and-http-errors.md). Validation ordering is
-accepted in [ADR 0018](adr/0018-validation-stage-order.md). Items listed at the
-end remain open.
+accepted in [ADR 0018](adr/0018-validation-stage-order.md).
 
 ## Request and success response
 
@@ -195,7 +194,8 @@ be processed](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.21).
 The accepted split treats the JSON envelope as the request syntax and the
 expression as the contained instruction.
 
-## Remaining details
+## Client behavior
 
-- Continuation encoding follows the [frontend working defaults](design-defaults.md).
-- Frontend API module behavior and contract verification.
+The [API client](../frontend/src/api.ts) validates responses according to
+[ADR 0034](adr/0034-accept-compatible-response-additions.md). See the
+[editor rules](frontend-behavior.md) for continuation and error highlighting.

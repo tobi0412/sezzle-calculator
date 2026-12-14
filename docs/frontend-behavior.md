@@ -37,7 +37,7 @@ feedback; explicit submission is still required.
 Whitespace changes count as expression changes. Caret moves and ignored inputs
 that leave text unchanged preserve feedback. Changes made while pending also
 follow the request-invalidation rules below. Result reuse follows the accepted
-continuation mode below; explicit reset behavior remains open.
+continuation mode below. Clear resets the field, feedback and retained value and aborts any current request.
 
 ## Calculator-style continuation
 
@@ -53,7 +53,7 @@ produces `(-3)*`. From the result of `1/3`, multiplication produces an expressio
 such as `0.3333333333333333*`, even though the separate result display was rounded
 to `0.333333333333`. The visible expression must contain the value that will
 actually be submitted. Both signs of zero arrive as JSON `0`. Retain and display `0` and continue
-with `0*` on multiplication. Exact encoding for nonzero values remains open.
+with `0*` on multiplication. Nonzero values use `String(result)`.
 
 Explicitly editing the existing expression exits continuation mode. Later
 operators and digits then edit that expression normally. Keeping a retained
@@ -207,10 +207,9 @@ that clearing for deliberate reuse.
 ## Repeated operator input
 
 Ignore every identical consecutive operator click or keystroke for `+`, `-`,
-`*`, and `/`, even if a repeated sign could be valid API syntax. Typing the
+`*`, `/`, `^` and `%`, even if a repeated sign could be valid API syntax. Typing the
 keys for `2--3` produces `2-3`; users can enter `2-(-3)` to subtract a negative
-value. Repeated numeric digits remain possible. Paste preserves repeated operators. The handling of typed operators around
-selections and whitespace remains open. See
+value. Repeated numeric digits remain possible. Paste preserves repeated operators. The editor checks the character immediately before the selection. Whitespace breaks adjacency. See
 [ADR 0011](adr/0011-ignore-repeated-operator-input.md).
 
 ## Syntax-error positions and highlighting

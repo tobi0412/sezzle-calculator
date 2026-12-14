@@ -53,8 +53,6 @@ calculation internals or importing HTTP status codes into the domain.
 defines unit, integration, and browser test responsibilities. This decision
 sets the domain testing boundary, not a coverage target or test tool.
 
-## Open details
+## Related decisions and implementation
 
-Concrete Go token/expression types, server package wiring, internal
-evaluation traversal, and complete verification strategy. The parser approach
-is subsequently selected in [ADR 0020](0020-tokenizer-and-pratt-parser.md).
+The [server](../../backend/cmd/server/main.go) passes `calculator.Calculate` directly to `api.Handler`.

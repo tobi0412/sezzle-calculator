@@ -50,8 +50,6 @@ Tests should cover each maximum and the first rejected value, decoded-byte
 counting, and both nested and long flat expressions. A limit-passing request may
 still be rejected for malformed structure, invalid syntax, or arithmetic errors.
 
-## Open details
+## Related decisions and implementation
 
-Message wording and frontend presentation of these constraints. ADR 0016 defines
-the limit-error codes and restricts the current optional position field to syntax
-errors. [ADR 0018](0018-validation-stage-order.md) defines validation precedence.
+[ADR 0016](0016-error-codes-and-syntax-positions.md) defines error codes and [ADR 0018](0018-validation-stage-order.md) defines validation order.

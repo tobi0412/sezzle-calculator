@@ -51,11 +51,6 @@ The HTTP semantics supporting the status choice are defined in
 [RFC 9110, section 15.5.1](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.1)
 and [section 15.5.21](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.21).
 
-## Open details
+## Related decisions and implementation
 
-[ADR 0030](0030-normalize-zero-in-success-responses.md) specifies zero serialization. Other topics include overlapping-error precedence and the frontend API
-module's exact types. Method/media-type/server-error responses are defined in
-[ADR 0017](0017-explicit-json-and-http-errors.md). Strict
-request decoding is defined in [ADR 0014](0014-strict-json-request-validation.md).
-Resource limits and their statuses are defined in
-[ADR 0015](0015-interactive-calculation-limits.md).
+[ADR 0018](0018-validation-stage-order.md) defines validation order and [ADR 0030](0030-normalize-zero-in-success-responses.md) defines zero serialization.

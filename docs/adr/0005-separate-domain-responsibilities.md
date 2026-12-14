@@ -46,18 +46,6 @@ semantics require explicit decisions; an extension mechanism alone cannot
 guarantee compatibility.
 
 The current domain model is documented in [domain-model.md](../domain-model.md).
-The frontend API communication boundary accepted in ADR 0001 still applies;
-its detailed contract and UI responsibilities remain open.
+## Related decisions and implementation
 
-## Open details
-
-[ADR 0006](0006-use-float64-arithmetic.md) subsequently selects float64
-arithmetic; [ADR 0007](0007-separate-result-value-from-display.md) separates the
-retained result from its rounded display.
-[ADR 0008](0008-precedence-and-explicit-multiplication.md) defines precedence,
-associativity, and explicit multiplication. Later ADRs define literal syntax,
-numeric failures, limits, syntax positions, and validation order.
-[ADR 0019](0019-single-calculation-entry-point.md) selects Calculate as the sole
-public entry point within one calculator package. Concrete Go definitions,
-parser algorithm, server wiring, remaining display details, and the full test
-strategy remain open.
+[ADR 0019](0019-single-calculation-entry-point.md) defines the Go entry point. [ADR 0023](0023-typed-frontend-api-outcomes.md) defines the frontend API boundary.

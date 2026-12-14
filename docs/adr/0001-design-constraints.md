@@ -7,7 +7,7 @@
 
 The project is a calculator assignment described in `CHALLENGE.md`. The user
 has selected the stack and requested a design interview before implementation.
-There is no application code yet.
+The interview preceded implementation.
 
 ## Decision
 
@@ -15,7 +15,7 @@ There is no application code yet.
 - Prioritize correctness, clarity, and maintainability over extra features.
 - Keep calculation logic independent of HTTP handling.
 - Keep frontend API communication separate from UI components.
-- Use minimal abstractions. Specific modules and interfaces remain undecided.
+- Use minimal abstractions. The package boundaries are recorded below.
 - Resolve the design before implementing application code. Record decisions as
   the user confirms them.
 
@@ -26,20 +26,16 @@ input validation, JSON responses, and useful error handling. The brief also
 requires tests and coverage reports for both layers, responsive frontend
 behavior, and documentation of setup, API usage, and rationale.
 
-Exponentiation, square root, percentage, and Docker are optional under the
-brief. [ADR 0004](0004-core-arithmetic-and-extension-goal.md) selects core
-arithmetic with unary signs and defers the optional operations; Docker remains
-undecided. Full expression input was subsequently accepted
-in [ADR 0002](0002-support-full-expressions.md). [ADR 0003](0003-use-one-calculation-api.md)
-selects a single expression-evaluation endpoint and excludes separate operation
-endpoints from the current scope.
+The delivered app supports full expressions through one endpoint
+([ADR 0002](0002-support-full-expressions.md) and [ADR 0003](0003-use-one-calculation-api.md)). The original scope in
+[ADR 0004](0004-core-arithmetic-and-extension-goal.md) grew to include all three optional operations and Docker.
 
 [ADR 0005](0005-separate-domain-responsibilities.md) accepts explicit expression
 types, separate parsing/evaluation/HTTP responsibilities, and tests protecting
 existing behavior during extensions.
 
-[ADR 0006](0006-use-float64-arithmetic.md) selects Go's `float64` and accepts
-approximate binary arithmetic.
+[ADR 0041](0041-rational-arithmetic.md) replaces the float64-only approach in
+[ADR 0006](0006-use-float64-arithmetic.md). The API still returns a finite number.
 
 [ADR 0007](0007-separate-result-value-from-display.md) selects JSON numbers
 for finite results and display rounding to at most 12 significant digits,
@@ -56,7 +52,7 @@ both sides.
 signs to one, permits whitespace between tokens, and interprets leading zeros
 in base 10. [ADR 0011](0011-ignore-repeated-operator-input.md) selects suppression
 of every identical consecutive operator click or keystroke in the frontend,
-without changing the API grammar. Other editing behaviors remain open.
+without changing the API grammar.
 
 [ADR 0012](0012-finite-results-and-standard-underflow.md) rejects zero divisors,
 literal overflow, and non-finite intermediate results while retaining standard
@@ -160,7 +156,13 @@ fields and unfamiliar error codes while checking known status/code pairs.
 [ADR 0035](0035-decimal-key-at-operand-start.md) defines keyboard and keypad
 decimal entry at the start of an operand.
 
-## Implementation review
+## Delivery and advanced operations
 
-Review routine choices together in [design defaults](../design-defaults.md).
-Docker is required for the first delivery. Verify it from a fresh clone after the first browser calculation works. [ADR 0036](0036-first-delivery-docker.md)
+- [ADR 0036](0036-first-delivery-docker.md) packages the React build and Go server in one container.
+- [ADR 0037](0037-relative-percentages.md) defines percentage adjustments.
+- [ADR 0038](0038-power-precedence-and-grouping.md) defines left-grouped powers and their precedence.
+- [ADR 0039](0039-square-root-entry.md) defines radical input and continuation.
+- [ADR 0040](0040-math-error.md) adds the math error category.
+- [ADR 0041](0041-rational-arithmetic.md) defines exact fractions, fallback precision and power limits.
+
+See [implementation defaults](../design-defaults.md) and the [coverage report](../coverage-report.md).

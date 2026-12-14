@@ -38,12 +38,6 @@ is pending are ignored under
 [ADR 0026](0026-ignore-pending-duplicate-submissions.md), which also explicitly
 adds keyboard equals as a submission command without character insertion.
 
-## Open details
+## Related decisions and implementation
 
-Editing during a pending request, cancellation on edit, and stale responses are
-settled in [ADR 0025](0025-invalidate-pending-requests-on-edit.md). Repeated
-submission while pending and keyboard equals are settled in
-[ADR 0026](0026-ignore-pending-duplicate-submissions.md). Previously completed
-feedback after edits is settled in
-[ADR 0027](0027-clear-completed-feedback-on-edit.md). Local pre-submit feedback
-and other keyboard and input-method handling remain open.
+[ADR 0025](0025-invalidate-pending-requests-on-edit.md) covers edits during requests. [ADR 0026](0026-ignore-pending-duplicate-submissions.md) covers keyboard equals and duplicates.

@@ -116,3 +116,10 @@ func TestCalculatorIntegration(t *testing.T) {
 		}
 	}
 }
+
+func TestDecimalSum(t *testing.T) {
+	r := invoke(Handler(calculator.Calculate), "POST", "/api/calculations", "application/json", `{"expression":"0.1+0.2"}`)
+	if r.Code != http.StatusOK || strings.TrimSpace(r.Body.String()) != `{"result":0.3}` {
+		t.Fatalf("unexpected response %d %s", r.Code, r.Body.String())
+	}
+}

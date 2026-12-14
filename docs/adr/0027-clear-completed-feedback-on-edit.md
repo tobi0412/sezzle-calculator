@@ -48,9 +48,6 @@ movement and ignored input preserve feedback, while whitespace changes clear it.
 Restoring old text must not restore old feedback. Keep obsolete-response checks
 in the existing lifecycle tests rather than duplicating the entire race matrix.
 
-## Open details
+## Related decisions and implementation
 
-Calculator-style result reuse is selected in ADR 0028. Its detailed input
-triggers, exact lossless numeric encoding, explicit reset behavior, and feedback
-presentation when resubmitting unchanged text remain open. Display formatting
-details remain governed by the open items in ADR 0007.
+[ADR 0028](0028-calculator-style-result-continuation.md) covers reuse. Clear resets the retained value, feedback and expression.

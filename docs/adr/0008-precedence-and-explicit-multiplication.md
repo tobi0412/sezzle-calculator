@@ -14,7 +14,7 @@ The user confirmed explicit multiplication and the proposed precedence rules.
 ## Decision
 
 - Parentheses explicitly control grouping.
-- Unary `+` and `-` bind more tightly than the supported binary operators.
+- Unary `+` and `-` bind above multiplication and division but below `^`.
 - Binary `*` and `/` share precedence, above binary `+` and `-`.
 - Binary operators at the same precedence associate left to right.
 - Multiplication requires `*`. Adjacent operands or parenthesized expressions
@@ -45,14 +45,9 @@ the rewritten expression would be equivalent in exact arithmetic.
 These examples define observable behavior to protect with tests. They do not
 select a parser algorithm or require a separate test for each internal function.
 
-Future operators need their own precedence and associativity decisions. The
-current unary precedence rule applies to the current operator set; it does not
-preselect the relationship between unary signs and future exponentiation.
+[ADR 0038](0038-power-precedence-and-grouping.md) added exponentiation.
+The parser groups `-2^2` as `-(2^2)` and accepts signed exponents such as `2^-2`.
 
-## Open details
+## Related decisions and implementation
 
-[ADR 0009](0009-strict-decimal-literals.md) subsequently selects strict decimal
-and scientific literals. [ADR 0010](0010-single-unary-sign-and-token-spacing.md)
-defines whitespace, leading zeros, and single unary signs. Error locations and
-messages, resource limits, numeric edge cases, and frontend input behavior
-remain undecided.
+[ADR 0009](0009-strict-decimal-literals.md) and [ADR 0010](0010-single-unary-sign-and-token-spacing.md) define literals and token spacing.

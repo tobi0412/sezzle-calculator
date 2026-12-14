@@ -52,11 +52,6 @@ Then edit the expression and verify that explicit resubmission is allowed even
 if the old request has not settled. Keep the obsolete-outcome tests from ADR 0025.
 These checks belong to frontend tests and need no additional backend cases.
 
-## Open details
+## Related decisions and implementation
 
-Previously completed feedback after edits is settled in
-[ADR 0027](0027-clear-completed-feedback-on-edit.md), and calculator-style
-continuation is selected in
-[ADR 0028](0028-calculator-style-result-continuation.md). Detailed continuation
-input rules, paste and other editing rules, input-method handling, and
-timeout/retry behavior remain open.
+[ADR 0033](0033-resubmit-visible-expression.md) covers resubmission after success. Retry is manual.

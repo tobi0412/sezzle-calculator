@@ -54,11 +54,10 @@ controller class, state-machine library, or frontend arithmetic evaluator.
 Frontend unit tests own mode transitions, the resulting visible text, negative
 parentheses, zero, full-value preservation, and absence of automatic API calls.
 Use the existing full-precision browser journey to verify that continuing from
-`1/3` with multiplication by three yields one through the actual backend. Do not
+`1/3` with multiplication by three displays `1` for the API result `0.9999999999999999`. Do not
 add a second complete arithmetic matrix to frontend tests.
 
-## Open details
+## Related decisions and implementation
 
-[ADR 0029](0029-parentheses-and-paste-after-success.md) settles parentheses, minus,
-paste, and explicit editing gestures. [ADR 0030](0030-normalize-zero-in-success-responses.md) settles zero serialization.
-Nonzero result encoding and explicit reset behavior remain open.
+[ADR 0029](0029-parentheses-and-paste-after-success.md) covers paste and explicit edits. The editor uses `String(result)`
+for continuation. Clear resets the expression, feedback and retained result.

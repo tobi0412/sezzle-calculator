@@ -17,7 +17,8 @@ its effect on typing an otherwise valid expression such as `2--3`.
 ## Decision
 
 - For consecutive operator-button clicks or typed operator input, ignore a
-  repeat of the same operator symbol. This applies to `+`, `-`, `*`, and `/`.
+  repeat of the same operator symbol. This applies to `+`, `-`, `*`, `/`, `^` and `%`.
+  The editor also ignores a second `√` at a collapsed caret.
 - Keep the expression and its displayed text unchanged when that repeated
   input is ignored; leave one instance of the operator visible.
 - Apply this behavior regardless of whether the repeated symbol could have
@@ -50,8 +51,7 @@ Frontend tests must protect the ignored-input behavior for clicks and typing;
 backend tests must protect the distinct expression semantics. Input filtering
 does not replace authoritative domain validation or require frontend arithmetic.
 
-## Open details
+## Related decisions and implementation
 
-Paste, selection replacement, edits within an existing expression,
-whitespace-separated operator input, and feedback for other invalid input
-remain to be specified with the broader frontend editing behavior.
+The [editor](../../frontend/src/editor.ts) checks the character immediately before the
+selection. Whitespace breaks adjacency. Paste preserves repeated operators.

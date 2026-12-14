@@ -47,11 +47,8 @@ of representative overlap is useful for verifying wiring; wholesale repetition
 of cases is not.
 
 The current test plan and ownership matrix are maintained in
-[testing-strategy.md](../testing-strategy.md). These are design commitments;
-application code and test suites have not been implemented yet.
+[testing-strategy.md](../testing-strategy.md).
 
-## Open details
+## Related decisions and implementation
 
-Frontend tooling and request lifecycle, numeric assertion conventions, final
-integration/browser scenario selection, fuzz execution budgets, report commands,
-and any coverage gate.
+See the [test commands](../../README.md#tests-and-coverage) and [measured coverage](../coverage-report.md).

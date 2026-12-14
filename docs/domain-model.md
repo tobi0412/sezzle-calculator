@@ -3,11 +3,9 @@
 Status: Accepted at the responsibility and expression-form level in
 [ADR 0005](adr/0005-separate-domain-responsibilities.md), following the core
 scope in [ADR 0004](adr/0004-core-arithmetic-and-extension-goal.md).
-[ADR 0006](adr/0006-use-float64-arithmetic.md) selects float64 arithmetic.
+The API returns float64 results. See the numeric rules below.
 [ADR 0007](adr/0007-separate-result-value-from-display.md) separates the retained
-numeric result from its rounded display. Concrete private expression/token types,
-server package layout and detailed display formatting
-remain open.
+numeric result from its rounded display. See [ADR 0041](adr/0041-rational-arithmetic.md) for intermediate precision.
 
 [ADR 0008](adr/0008-precedence-and-explicit-multiplication.md) defines the
 current precedence rules and requires explicit multiplication.
@@ -72,8 +70,8 @@ unexported, while exposing structured domain error information for translation.
 
 Use separate files within the calculator package for the internal responsibilities
 as useful; no service interface or package per parsing/evaluation step is needed.
-Private Go expression/token definitions remain open; parser and error designs
-are specified below.
+The [parser](../backend/calculator/parser.go) constructs private nodes defined in
+[calculator.go](../backend/calculator/calculator.go).
 
 ## Domain errors
 
@@ -103,14 +101,12 @@ Represent the meaning of an expression using three explicit forms:
 
 | Form | Contents | Example |
 | --- | --- | --- |
-| Number | A `float64` numeric value. | `3` |
+| Number | A fraction with a float64 approximation. | `3` |
 | Unary | A unary operation and one operand expression. | `-3`, `-(2 + 3)` |
 | Binary | A binary operation and ordered left and right operand expressions. | `2 + 3`, `8 / (2 + 2)` |
 
-Unary operations initially consist of identity and negation. Binary operations
-initially consist of addition, subtraction, multiplication, and division.
-Use distinct operation types for unary and binary expressions so their operand
-counts are explicit. Concrete Go types and construction rules remain open.
+Unary operations include identity, negation, square root and percentage.
+Binary operations include addition, subtraction, multiplication, division and power.
 The types are private to the calculator package and are constructed by its parser.
 
 Parentheses determine grouping during parsing; they do not need an arithmetic
@@ -156,7 +152,7 @@ Multiplication always requires `*`. Expressions such as `2(3 + 4)` and
 `(2 + 3)(4 + 5)` are syntax errors. Direct unary chains such as `--3` and `+-3`
 are also syntax errors, but parenthesized nesting such as `-(-3)` is valid.
 A binary operator may precede a unary sign: `2--3` and `2 - -3` both yield `5`.
-Detailed syntax error reporting remains open.
+See [syntax positions](adr/0016-error-codes-and-syntax-positions.md).
 
 ## Numeric literal syntax
 
@@ -177,8 +173,12 @@ validity does not establish that a number is within the permitted numeric range.
 
 ## Numeric model
 
-Numeric values and arithmetic use Go's `float64`. Approximate binary arithmetic
-is intentional; display formatting does not change its semantics. Finite results
+Decimal literals, signs, percentages and basic arithmetic use `math/big.Rat`.
+Each step checks float64 range and preserves underflow to zero. Integer powers use exact
+fractions when the estimated numerator and denominator each fit in 16,384 bits.
+Larger powers, fractional powers and
+irrational square roots use float64 and re-enter arithmetic via their shortest round-trip
+decimal. The final fraction converts to float64 for the API. Finite results
 are returned as JSON numbers preserving each nonzero value and normalizing both signs of zero to `0`. Evaluation applies
 no additional decimal rounding for display.
 
@@ -304,8 +304,7 @@ value. This rule applies to operator input, not repeated numeric digits.
 
 The domain parser validates the submitted expression using its own grammar;
 the API does not apply the frontend input filter. A direct API request for
-`2--3` is valid and yields `5`, while `--3` is invalid. Pasting preserves the two minus signs. Typed operator handling
-around selections and whitespace remains open.
+`2--3` is valid and yields `5`, while `--3` is invalid. Pasting preserves the two minus signs. The editor checks the character immediately before the selection.
 
 ## Extension guarantee
 
@@ -335,7 +334,7 @@ Calculator unit tests own detailed domain behavior; HTTP unit tests use stubs
 and assert that invalid transport requests do not invoke calculation. Focused
 integration tests use the real calculator, and a few browser journeys exercise
 the actual frontend and backend. Frontend unit tests and coverage reports for
-both layers are required. Detailed numeric assertions and tooling remain open.
+both layers are required. See the [coverage report](coverage-report.md).
 
 The accepted domain test boundary is Calculate's observable behavior, with
 targeted internal tests where useful. Tests do not require exporting expression

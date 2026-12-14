@@ -54,8 +54,7 @@ The frontend API module must send the JSON content type explicitly. HTTP
 validation remains separate from domain parsing and arithmetic. A missing
 header is a media-type failure even if the submitted body happens to be JSON.
 
-## Open details
+## Related decisions and implementation
 
-Concrete server/routing implementation, frontend network/protocol error handling,
-and deployment-origin configuration. Error precedence is subsequently defined
-in [ADR 0018](0018-validation-stage-order.md).
+The [Go server](../../backend/cmd/server/main.go) serves the API and static assets.
+The [Vite proxy](../../frontend/vite.config.ts) forwards API calls during development.

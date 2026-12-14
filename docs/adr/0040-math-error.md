@@ -10,8 +10,9 @@ Zero raised to zero is undefined in this calculator. Check the evaluated
 base and exponent, including either sign of zero. This rule takes priority
 over the usual result of 1 for a nonzero base raised to zero.
 
-A negative base requires an integer-valued float64 exponent. Check the
-evaluated exponent, including when it comes from a division. Zero raised to a
+A negative base requires an integer exponent. Check the evaluated fraction
+before using the float64 fallback under [ADR 0041](0041-rational-arithmetic.md).
+For example, `(-2)^1.0000000000000001` produces `MATH_ERROR`. Zero raised to a
 negative exponent requires a reciprocal and produces `DIVISION_BY_ZERO`.
 
 | Expression | Expected API outcome |

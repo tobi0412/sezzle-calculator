@@ -112,12 +112,13 @@ func (p *parser) numberOrGroup() (expression, error) {
 	t := p.peek()
 	switch t.kind {
 	case literal:
-		v, err := strconv.ParseFloat(p.source[t.start:t.stop], 64)
+		text := p.source[t.start:t.stop]
+		v, err := strconv.ParseFloat(text, 64)
 		if err != nil {
 			return nil, &Error{Kind: NumericOutOfRange, Message: "Number is outside the numeric range."}
 		}
 		p.offset = t.stop
-		return number(v), nil
+		return decimalNumber(text, v), nil
 	case '(':
 		if p.depth == 64 {
 			return nil, &Error{Kind: ExpressionTooDeep, Message: "Parentheses exceed 64 levels."}

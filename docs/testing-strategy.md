@@ -5,7 +5,7 @@ The first delivery implements the test boundaries selected in
 See the [measured coverage](coverage-report.md) and
 [README commands](../README.md#tests-and-coverage).
 
-The [advanced operations plan](advanced-operations.md#implementation-outline)
+The [advanced operations guide](advanced-operations.md#implementation-outline)
 assigns the accepted examples to calculator, handler, frontend, and browser
 suites. Refresh coverage reports when those cases run against the implementation.
 
@@ -40,8 +40,7 @@ need not become a frozen external contract.
 
 Fuzzing supplements those examples with robustness checks such as no panics,
 deterministic outcomes, finite successful results, and valid reported positions.
-Fuzzing alone does not establish arithmetic correctness. Exact numeric assertion
-conventions and fuzz execution budgets remain to be settled.
+Fuzzing alone does not establish arithmetic correctness. The regular suite runs fuzz seeds. The [README](../README.md#tests-and-coverage) includes an optional timed run.
 
 ## HTTP unit tests and dependency wiring
 
@@ -187,13 +186,10 @@ Unicode byte-to-UTF-16 mapping, offset zero, end-of-input, absent/invalid metada
 and matching the submitted text. Component and browser checks must also verify
 actual selection/caret placement.
 
-Choose a few browser journeys against the real backend. Candidate concerns are
-successful keyboard/button entry, error highlighting followed by correction,
-and continuing a calculation from the retained full-precision result. The latter
-should cover `1/3`, followed by operator continuation and multiplication by three,
-yielding one through the real backend. Include
-basic mobile behavior in representative journeys rather than multiplying the
-entire test matrix. Exact journeys depend on the remaining UI decisions.
+The [Playwright suite](../frontend/e2e/calculator.spec.ts) covers IME input,
+mobile percentage and root entry, repeated equals, error correction and mobile
+continuation. After `1/3`, the last journey checks that the visible operand is
+`0.3333333333333333` and that multiplying it by three displays `1`.
 
 ## Coverage reports
 

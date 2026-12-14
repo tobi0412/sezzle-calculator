@@ -60,8 +60,6 @@ The strict boundary must not inherit permissive decoder behavior such as
 case-insensitive field matching, accepting the last duplicate field, or stopping
 after the first JSON value without checking for additional content.
 
-## Open details
+## Related decisions and implementation
 
-Stable request-error codes and message wording, method/media-type failures,
-and precedence among overlapping envelope failures. Body and calculation
-limits are subsequently defined in [ADR 0015](0015-interactive-calculation-limits.md).
+[ADR 0015](0015-interactive-calculation-limits.md) sets limits and [ADR 0018](0018-validation-stage-order.md) orders validation.

@@ -5,8 +5,8 @@
 
 ## Context
 
-[ADR 0006](0006-use-float64-arithmetic.md) selects approximate float64
-arithmetic. The interview compared displaying the returned numeric value
+[ADR 0041](0041-rational-arithmetic.md) keeps the finite float64 API result.
+The interview compared displaying the returned numeric value
 directly with rounding the display for readability.
 
 The user selected a display of up to 12 significant digits, with formatting
@@ -31,32 +31,14 @@ operations.
 
 ## Consequences
 
-The API result of `0.1 + 0.2` can be `0.30000000000000004` while the UI displays
-`0.3`. The retained value remains `0.30000000000000004`.
+The API now returns `0.3` for `0.1 + 0.2`. Display rounding still matters for recurring decimals.
 
-For example, `1 / 3` displays as `0.333333333333`. Multiplying the retained
-float64 result by `3` yields `1`; multiplying the displayed decimal value by
-`3` produces a different result. This distinction must be protected by tests.
+For example, `1/3` displays as `0.333333333333`. Continuing with `*3` sends
+`0.3333333333333333*3`. The API returns `0.9999999999999999`, which displays
+as `1`. Evaluating `1/3*3` in a single request keeps the fraction and returns
+exactly `1`.
 
-Formatting is presentation behavior, not an arithmetic rule or a responsibility
-of the HTTP adapter. A retained value is only as precise as the selected
-float64 model; keeping it does not provide exact real-number arithmetic.
+## Related decisions and implementation
 
-## Open details
-
-- The remaining error contract, following
-  [ADR 0013](0013-calculation-http-contract.md) and the strict request validation
-  in [ADR 0014](0014-strict-json-request-validation.md).
-- [ADR 0031](0031-display-notation-thresholds.md) sets the notation thresholds and
-  [ADR 0032](0032-display-rounding-ties.md) defines tie handling. See the
-  [working defaults](../design-defaults.md) for trailing zeros and result encoding.
-- Whether and how a copy action is offered, and what it copies.
-- [ADR 0028](0028-calculator-style-result-continuation.md) selects
-  calculator-style continuation with visible expressions and parenthesized
-  negative retained values. Concrete edit triggers and unary-minus, parentheses,
-  and paste behavior remain open.
-- The exact numeric encoding of retained results into subsequent expressions,
-  including scientific notation. The main numeric literal syntax is
-  selected in [ADR 0009](0009-strict-decimal-literals.md).
-- Public reporting of numeric failures. Their behavior is defined in
-  [ADR 0012](0012-finite-results-and-standard-underflow.md).
+[ADR 0031](0031-display-notation-thresholds.md) and [ADR 0032](0032-display-rounding-ties.md) govern display.
+[ADR 0028](0028-calculator-style-result-continuation.md) and [ADR 0029](0029-parentheses-and-paste-after-success.md) govern continuation and editing.

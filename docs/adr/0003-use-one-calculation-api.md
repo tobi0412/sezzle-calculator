@@ -30,12 +30,6 @@ The user selected option A: "Expression evaluation only."
 - Separate operation endpoints can be reconsidered if a concrete caller needs
   them.
 
-## Open details
+## Related decisions and implementation
 
-[ADR 0013](0013-calculation-http-contract.md) subsequently defines the method,
-route, request and response shapes, and the 400 Bad Request/422 Unprocessable Content status split.
-[ADR 0014](0014-strict-json-request-validation.md) defines strict request
-validation. The full error catalog and resource limits remain undecided.
-Subsequent ADRs also select
-[float64 arithmetic](0006-use-float64-arithmetic.md), expression grammar
-(ADRs 0008–0010), and [numeric failure rules](0012-finite-results-and-standard-underflow.md).
+The [API contract](../api-contract.md) covers the route, limits and error responses.

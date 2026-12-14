@@ -61,7 +61,6 @@ HTTP owns stages 1–5. The calculation domain owns stages 6–8 and must preser
 their order for non-HTTP callers as well. This maintains the accepted dependency
 boundary while giving clients consistent error precedence.
 
-## Open details
+## Related decisions and implementation
 
-Concrete parser/evaluator design, Go error types, and frontend request lifecycle
-and error presentation.
+[ADR 0020](0020-tokenizer-and-pratt-parser.md) covers parsing and [ADR 0021](0021-typed-domain-error.md) defines domain errors.

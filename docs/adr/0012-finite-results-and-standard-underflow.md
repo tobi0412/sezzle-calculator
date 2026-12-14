@@ -22,14 +22,13 @@ The user selected standard float64 behavior and requested that it be documented.
   entering evaluation must be finite.
 - Reject any arithmetic step that produces infinity or NaN. Do not wait until
   the final result to check for a non-finite value.
-- Keep standard float64 rounding and underflow behavior for numeric conversion
-  and arithmetic. A nonzero literal or arithmetic result that rounds to zero is
-  allowed; no separate underflow error is introduced.
+- Check float64 range for literals and arithmetic steps. When conversion
+  underflows to zero, use zero in later steps. Otherwise retain the fraction
+  for exact operations under [ADR 0041](0041-rational-arithmetic.md).
 - Permit finite subnormal values under ordinary float64 semantics.
 - Keep these rules in the calculation domain. The subsequent
   [ADR 0013](0013-calculation-http-contract.md) maps expected calculation failures
-  to 422 Unprocessable Content and establishes the JSON error envelope. The full code catalog and
-  public message wording remain open.
+  to 422 Unprocessable Content and establishes the JSON error envelope.
 
 ## Examples
 
@@ -47,8 +46,7 @@ The user selected standard float64 behavior and requested that it be documented.
 
 ## Consequences
 
-The contract offers approximate float64 arithmetic, not exact real-number
-arithmetic. Underflow can affect later operations, including turning a divisor
+Underflow can affect later operations, including turning a divisor
 into zero. Tests must cover both accepted underflow and the resulting behavior
 of dependent calculations.
 
@@ -59,9 +57,6 @@ to error responses rather than surfacing as JSON serialization failures.
 [ADR 0030](0030-normalize-zero-in-success-responses.md) selects JSON `0` for both signs of zero. Both signs
 of zero are treated identically by the division-by-zero check.
 
-## Open details
+## Related decisions and implementation
 
-Domain error types, the remaining public error codes and HTTP mappings, source
-locations, resource limits, and test
-organization. The calculation-error status and envelope are established in
-[ADR 0013](0013-calculation-http-contract.md).
+The [API contract](../api-contract.md) lists limits and error codes. [ADR 0041](0041-rational-arithmetic.md) defines intermediate precision.

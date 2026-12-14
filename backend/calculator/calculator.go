@@ -1,7 +1,12 @@
-// Package calculator parses and evaluates finite binary64 expressions.
+// Package calculator parses and evaluates arithmetic expressions.
 package calculator
 
-import "math"
+import (
+	"math"
+	"math/big"
+	"strconv"
+	"strings"
+)
 
 type ErrorKind int
 
@@ -23,10 +28,53 @@ type Error struct {
 func (e *Error) Error() string         { return e.Message }
 func syntax(pos int, msg string) error { return &Error{InvalidExpression, msg, &pos} }
 
-type expression interface{ value() (float64, error) }
-type number float64
+type expression interface{ value() (number, error) }
 
-func (n number) value() (float64, error) { return float64(n), nil }
+// Keep fractions between arithmetic steps and a float for range checks,
+// scientific operations and the public result.
+type number struct {
+	exact *big.Rat
+	f     float64
+}
+
+func (n number) value() (number, error) { return n, nil }
+
+func decimalNumber(text string, f float64) number {
+	if f == 0 {
+		return number{new(big.Rat), f}
+	}
+	// Rat.SetString otherwise treats leading-zero integers as octal.
+	if !strings.ContainsAny(text, ".eE") {
+		text += ".0"
+	}
+	r, ok := new(big.Rat).SetString(text)
+	if !ok {
+		panic("invalid decimal after literal validation")
+	}
+	return number{r, f}
+}
+
+func checked(r *big.Rat) (number, error) {
+	f, _ := r.Float64()
+	if math.IsInf(f, 0) {
+		return number{}, overflow()
+	}
+	if f == 0 {
+		return decimalNumber("0", f), nil
+	}
+	return number{r, f}, nil
+}
+
+func scientific(f float64) (number, error) {
+	if math.IsInf(f, 0) || math.IsNaN(f) {
+		return number{}, overflow()
+	}
+	return decimalNumber(strconv.FormatFloat(f, 'g', -1, 64), f), nil
+}
+
+func overflow() error {
+	return &Error{Kind: NumericOutOfRange, Message: "Result is outside the numeric range."}
+}
 
 type unaryOp rune
 
@@ -42,23 +90,36 @@ type binary struct {
 	left, right expression
 }
 
-func (n unary) value() (float64, error) {
+func integerRoot(x *big.Int) (*big.Int, bool) {
+	root := new(big.Int).Sqrt(x)
+	return root, new(big.Int).Mul(root, root).Cmp(x) == 0
+}
+
+func (n unary) value() (number, error) {
 	v, err := n.operand.value()
 	if err != nil {
-		return 0, err
+		return number{}, err
 	}
 	switch n.op {
 	case '+':
 		return v, nil
 	case '-':
-		return -v, nil
+		return number{new(big.Rat).Neg(v.exact), -v.f}, nil
 	case '%':
-		return v / 100, nil
+		return checked(new(big.Rat).Quo(v.exact, big.NewRat(100, 1)))
 	case squareRoot:
-		if v < 0 {
-			return 0, &Error{Kind: MathError, Message: "Square root requires a nonnegative argument."}
+		if v.f < 0 {
+			return number{}, &Error{Kind: MathError, Message: "Square root requires a nonnegative argument."}
 		}
-		return math.Sqrt(v), nil
+		if v.f == 0 {
+			return v, nil
+		}
+		num, numExact := integerRoot(v.exact.Num())
+		den, denExact := integerRoot(v.exact.Denom())
+		if numExact && denExact {
+			return checked(new(big.Rat).SetFrac(num, den))
+		}
+		return scientific(math.Sqrt(v.f))
 	default:
 		panic("invalid unary operator")
 	}
@@ -78,55 +139,71 @@ func isPercentage(expr expression) bool {
 		return false
 	}
 }
-func (n binary) value() (float64, error) {
+func (n binary) value() (number, error) {
 	a, err := n.left.value()
 	if err != nil {
-		return 0, err
+		return number{}, err
 	}
 	b, err := n.right.value()
 	if err != nil {
-		return 0, err
+		return number{}, err
 	}
-	var result float64
+	result := new(big.Rat)
 	if (n.op == '+' || n.op == '-') && isPercentage(n.right) {
-		b, err = finite(a * b)
+		b, err = checked(new(big.Rat).Mul(a.exact, b.exact))
 		if err != nil {
-			return 0, err
+			return number{}, err
 		}
 	}
 	switch n.op {
 	case '+':
-		result = a + b
+		result.Add(a.exact, b.exact)
 	case '-':
-		result = a - b
+		result.Sub(a.exact, b.exact)
 	case '*':
-		result = a * b
+		result.Mul(a.exact, b.exact)
 	case '/':
-		if b == 0 {
-			return 0, &Error{Kind: DivisionByZero, Message: "Cannot divide by zero."}
+		if b.f == 0 {
+			return number{}, &Error{Kind: DivisionByZero, Message: "Cannot divide by zero."}
 		}
-		result = a / b
+		result.Quo(a.exact, b.exact)
 	case '^':
 		switch {
-		case a == 0 && b == 0:
-			return 0, &Error{Kind: MathError, Message: "Zero raised to zero is undefined."}
-		case a == 0 && b < 0:
-			return 0, &Error{Kind: DivisionByZero, Message: "Cannot raise zero to a negative power."}
-		case a < 0 && b != math.Trunc(b):
-			return 0, &Error{Kind: MathError, Message: "A negative base requires an integer exponent."}
+		case a.f == 0 && b.f == 0:
+			return number{}, &Error{Kind: MathError, Message: "Zero raised to zero is undefined."}
+		case a.f == 0 && b.f < 0:
+			return number{}, &Error{Kind: DivisionByZero, Message: "Cannot raise zero to a negative power."}
+		case b.exact.IsInt():
+			return integerPower(a, b)
+		case a.f < 0:
+			return number{}, &Error{Kind: MathError, Message: "A negative base requires an integer exponent."}
 		}
-		result = math.Pow(a, b)
+		return scientific(math.Pow(a.f, b.f))
 	default:
 		panic("invalid binary operator")
 	}
-	return finite(result)
+	return checked(result)
 }
 
-func finite(result float64) (float64, error) {
-	if math.IsInf(result, 0) || math.IsNaN(result) {
-		return 0, &Error{Kind: NumericOutOfRange, Message: "Result is outside the numeric range."}
+func integerPower(base, exponent number) (number, error) {
+	num, den := base.exact.Num(), base.exact.Denom()
+	e := new(big.Int).Abs(exponent.exact.Num())
+	// Bound each integer before allocating the powers.
+	const maxBits = 16384
+	maxExponent := maxBits / max(num.BitLen(), den.BitLen())
+	if !e.IsInt64() || e.Int64() > int64(maxExponent) {
+		f := math.Pow(math.Abs(base.f), exponent.f)
+		if base.f < 0 && e.Bit(0) == 1 {
+			f = -f
+		}
+		return scientific(f)
 	}
-	return result, nil
+	if exponent.f < 0 {
+		num, den = den, num
+	}
+	num = new(big.Int).Exp(num, e, nil)
+	den = new(big.Int).Exp(den, e, nil)
+	return checked(new(big.Rat).SetFrac(num, den))
 }
 
 func Calculate(source string) (float64, error) {
@@ -141,5 +218,6 @@ func Calculate(source string) (float64, error) {
 	if p.peek().kind != end {
 		return 0, syntax(p.peek().start, "Unexpected input after the expression.")
 	}
-	return tree.value()
+	result, err := tree.value()
+	return result.f, err
 }

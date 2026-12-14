@@ -35,7 +35,7 @@ type Error struct {
 - Position is applicable to syntax errors; other domain categories leave it nil.
 - Keep HTTP status codes, public JSON formatting, and JSON struct tags outside
   the domain error type.
-- The HTTP adapter inspects the typed error and switches on its kind. It never
+- The HTTP adapter inspects the typed error and looks up its kind in a mapping table. It never
   identifies a failure by matching Message or Error() text.
 - Unexpected errors and unrecognized kinds use the established generic
   500 Internal Server Error response with `INTERNAL_ERROR`.
@@ -51,6 +51,7 @@ type Error struct {
 | `ExpressionTooDeep` | `EXPRESSION_TOO_DEEP` | 422 Unprocessable Content |
 | `DivisionByZero` | `DIVISION_BY_ZERO` | 422 Unprocessable Content |
 | `NumericOutOfRange` | `NUMERIC_OUT_OF_RANGE` | 422 Unprocessable Content |
+| `MathError` | `MATH_ERROR` | 422 Unprocessable Content |
 
 Transport failures such as INVALID_REQUEST, REQUEST_TOO_LARGE, or
 UNSUPPORTED_MEDIA_TYPE do not become calculator error kinds. HTTP owns those
@@ -66,8 +67,6 @@ The error inspection surface is separate from the sole calculation entry point:
 Calculate still returns `(float64, error)`, and callers do not need access to
 parser or evaluator internals.
 
-## Open details
+## Related decisions and implementation
 
-Concrete private expression/token definitions, evaluation traversal, and frontend
-error presentation. Test boundaries and HTTP function wiring are subsequently
-selected in [ADR 0022](0022-testing-boundaries-and-function-injection.md).
+[ADR 0022](0022-testing-boundaries-and-function-injection.md) covers handler tests and [ADR 0040](0040-math-error.md) defines `MathError`.

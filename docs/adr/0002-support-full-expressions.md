@@ -28,15 +28,7 @@ The user confirmed: "Let’s go with full expressions."
 - Full expressions do not imply arbitrary programming-language syntax or support
   for optional operations.
 
-## Open details
+## Related decisions and implementation
 
-[ADR 0004](0004-core-arithmetic-and-extension-goal.md) subsequently accepts
-unary signs and defers the optional operations.
-[ADR 0008](0008-precedence-and-explicit-multiplication.md) defines precedence
-and associativity and requires explicit multiplication.
-[ADR 0009](0009-strict-decimal-literals.md) selects strict decimal and scientific
-literals. [ADR 0010](0010-single-unary-sign-and-token-spacing.md) defines
-whitespace, leading zeros, and single unary signs. Numeric edge cases,
-validation, resource limits, and frontend input behavior remain open.
-[ADR 0006](0006-use-float64-arithmetic.md) selects float64 arithmetic. This
-decision does not select a parser implementation, API route, or UI layout.
+The [grammar](../domain-model.md) includes the extensions in [ADR 0037](0037-relative-percentages.md),
+[ADR 0038](0038-power-precedence-and-grouping.md) and [ADR 0039](0039-square-root-entry.md).

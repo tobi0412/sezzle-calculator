@@ -46,12 +46,7 @@ Frontend outcome variants are independent of domain ErrorKind and public API
 error codes. An API rejection carries the public code; it does not expose Go
 domain types or classify errors by message text.
 
-## Open details
+## Related decisions and implementation
 
-Submission triggers are settled in
-[ADR 0024](0024-explicit-calculation-submission.md); cancellation on edit and
-obsolete outcomes are settled in
-[ADR 0025](0025-invalidate-pending-requests-on-edit.md). Remaining interaction
-policies, exact function/type names, and communication-failure wording remain
-open. [ADR 0034](0034-accept-compatible-response-additions.md) defines response
-compatibility, including status/code mismatches.
+The [API client](../../frontend/src/api.ts) implements `calculate` and `Outcome` with
+the compatibility rules in [ADR 0034](0034-accept-compatible-response-additions.md).

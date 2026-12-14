@@ -16,8 +16,8 @@ distinguished from valid binary-operator/unary-sign combinations.
 
 ## Decision
 
-- Allow at most one unary `+` or `-` directly before a number or parenthesized
-  expression. Reject unparenthesized unary chains, including `--3`, `++3`,
+- Allow at most one unary `+` or `-` before a number, grouped expression
+  or square root. Reject unparenthesized unary chains, including `--3`, `++3`,
   `+-3`, and `-+3`.
 - Allow explicit nesting through parentheses, such as `-(-3)`.
 - A binary operator may be followed by one unary sign. Under the chosen grammar,
@@ -45,6 +45,5 @@ consecutive operator click or keystroke is ignored, including a second minus
 after `2-`. Entering the keys for `2--3` therefore produces `2-3`; users can
 enter `2-(-3)` instead to subtract a negative value.
 
-That frontend input rule does not change the API grammar defined here. Paste,
-selection edits, whitespace-separated operator input, and other editing details
-remain open. No frontend implementation has been selected.
+That frontend input rule does not change the API grammar defined here.
+[ADR 0029](0029-parentheses-and-paste-after-success.md) covers paste and selection.

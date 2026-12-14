@@ -21,6 +21,7 @@ in documentation, and required correct frontend highlighting.
 | 422 Unprocessable Content | `EXPRESSION_TOO_DEEP` | Parentheses nesting limit exceeded. |
 | 422 Unprocessable Content | `DIVISION_BY_ZERO` | Evaluated divisor is positive or negative zero. |
 | 422 Unprocessable Content | `NUMERIC_OUT_OF_RANGE` | Literal overflow or a non-finite arithmetic result. |
+| 422 Unprocessable Content | `MATH_ERROR` | Undefined operation under [ADR 0040](0040-math-error.md). |
 
 - Keep standard HTTP status names distinct from the application's `error.code`.
   For example, the status is `400 Bad Request` and the JSON code is
@@ -62,17 +63,13 @@ public error envelope.
 
 Frontend conversion and highlighting behavior, including Unicode, end-of-input,
 invalid metadata, and stale text, is specified in
-[frontend-behavior.md](../frontend-behavior.md). Application implementation remains
-deferred until the design is resolved.
+[frontend-behavior.md](../frontend-behavior.md).
 
 Standard status names come from the
 [IANA HTTP Status Code Registry](https://www.iana.org/assignments/http-status-codes).
 Browser text selection uses code-unit indices under the
 [HTML selection API](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#textFieldSelection).
 
-## Open details
+## Related decisions and implementation
 
-Concrete Go error types and the full frontend response-ordering policy.
-Routing/method/media-type/server errors are subsequently defined in
-[ADR 0017](0017-explicit-json-and-http-errors.md), and error precedence in
-[ADR 0018](0018-validation-stage-order.md).
+[ADR 0017](0017-explicit-json-and-http-errors.md) covers transport errors. [ADR 0021](0021-typed-domain-error.md) maps domain failures.

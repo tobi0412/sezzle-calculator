@@ -49,10 +49,6 @@ new loading state, and old outcomes cannot replace a newer result or error.
 These cases belong to frontend lifecycle tests. They do not require repeating
 the same race matrix in backend tests or every browser journey.
 
-## Open details
+## Related decisions and implementation
 
-Repeated submission while the unchanged expression has a pending request is
-settled in [ADR 0026](0026-ignore-pending-duplicate-submissions.md). Previously
-completed feedback after an edit is settled in
-[ADR 0027](0027-clear-completed-feedback-on-edit.md). Explicit timeout or retry
-behavior remains open. This decision does not add automatic retries.
+[ADR 0026](0026-ignore-pending-duplicate-submissions.md) covers duplicate submissions. [ADR 0027](0027-clear-completed-feedback-on-edit.md) covers completed feedback.
