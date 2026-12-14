@@ -6,7 +6,7 @@ expression with the keyboard or keypad and press **Enter** or **=**. Try
 
 [Repository](https://github.com/tobi0412/sezzle-calculator) · [Coverage report](docs/coverage-report.md) · [Architecture decisions](docs/adr/0001-design-constraints.md)
 
-The AI prompt log (`PROMPTS.md`) is a separate submission file.
+See the [challenge brief](CHALLENGE.md) for the requirements and the [AI prompt log](PROMPTS.md) for the design and implementation sessions.
 
 ## Run with Docker
 
@@ -105,10 +105,20 @@ The [API contract](docs/api-contract.md) lists every error code and validation s
 - **Preserve precision within an expression.** Basic arithmetic, percentages, perfect-square fractions and bounded integer powers use exact fractions. This gives `0.1+0.2 = 0.3`. Other roots, fractional powers and oversized powers use float64. Each step must fit the float64 range. Underflow can produce zero. See [numeric limits and trade-offs](docs/adr/0041-rational-arithmetic.md).
 - **Keep display and calculation separate.** The [React editor](frontend/src/Calculator.tsx) displays up to 12 significant digits and continues from the full JSON number. Fractions do not persist between requests. Editing cancels pending work on the client and prevents stale responses from replacing newer input.
 
-See the [architecture decisions](docs/adr/0001-design-constraints.md) for the rationale and the [testing strategy](docs/testing-strategy.md) for test boundaries.
+### Architecture Decision Records (ADRs)
+
+The [ADRs](docs/adr/) explain why the calculator works this way and how the
+design evolved. Start with [ADR 0001](docs/adr/0001-design-constraints.md)
+for an overview, or jump to a specific decision.
+
+- [ADR 0003](docs/adr/0003-use-one-calculation-api.md) explains why one endpoint evaluates complete expressions.
+- [ADR 0028](docs/adr/0028-calculator-style-result-continuation.md) explains how the editor reuses a result without losing digits to display rounding.
+- [ADR 0038](docs/adr/0038-power-precedence-and-grouping.md) explains why `2^3^2` evaluates to `64`.
+- [ADR 0041](docs/adr/0041-rational-arithmetic.md) supersedes the original float64-only approach in [ADR 0006](docs/adr/0006-use-float64-arithmetic.md) and describes when calculations use exact fractions.
 
 ## Tests and coverage
 
+The [testing strategy](docs/testing-strategy.md) explains what each suite covers.
 Run each block from the repository root. The [coverage report](docs/coverage-report.md)
 summarizes both layers. Generated HTML reports stay local.
 
