@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!backend/
+!backend/go.mod
+!backend/**/*.go
+!frontend/
+!frontend/package*.json
+!frontend/index.html
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!frontend/src/
+!frontend/src/**

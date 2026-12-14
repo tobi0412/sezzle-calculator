@@ -1,0 +1,5 @@
+services:
+  calculator:
+    build: .
+    ports:
+      - "127.0.0.1:${CALCULATOR_PORT:-8080}:8080"
