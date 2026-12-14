@@ -28,6 +28,7 @@ it("preserves successes, error details, position zero and compatible additions",
   ).toEqual({ kind: "success", result: 0.30000000000000004 });
   for (const [code, pos] of [
     ["INVALID_EXPRESSION", 0],
+    ["MATH_ERROR", undefined],
     ["FUTURE_CODE", undefined],
   ] as const)
     expect(
@@ -53,6 +54,7 @@ it("classifies malformed responses and status mismatches", async () => {
     [200, '{"result":1e400}'],
     [201, '{"result":1}'],
     [400, '{"error":{"code":"DIVISION_BY_ZERO","message":"No"}}'],
+    [400, '{"error":{"code":"MATH_ERROR","message":"Invalid argument"}}'],
     [422, '{"error":{}}'],
   ] as const)
     expect(await respond(status, body)).toEqual({ kind: "invalid" });

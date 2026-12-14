@@ -5,6 +5,10 @@ The first delivery implements the test boundaries selected in
 See the [measured coverage](coverage-report.md) and
 [README commands](../README.md#tests-and-coverage).
 
+The [advanced operations plan](advanced-operations.md#implementation-outline)
+assigns the accepted examples to calculator, handler, frontend, and browser
+suites. Refresh coverage reports when those cases run against the implementation.
+
 ## Test ownership
 
 | Level | Dependencies | Primary responsibility |

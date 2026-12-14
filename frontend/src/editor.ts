@@ -32,22 +32,26 @@ export function insert(
   paste = false,
 ): Edit | undefined {
   if (input.includes("=")) return;
-  const operator = /^[+*/-]$/.test(input);
+  const operator = /^[+*/^%-]$/.test(input);
   if (answer !== undefined) {
+    if (!paste && input === "√") {
+      const rooted = `√(${answer})`;
+      return { text: rooted, caret: rooted.length };
+    }
     if (!paste && operator) {
       const operand = answer < 0 ? "(" + String(answer) + ")" : String(answer);
       return { text: operand + input, caret: operand.length + 1 };
     }
-    if (paste || /^[0-9().]$/.test(input)) {
+    if (paste || /^[0-9().]$/.test(input) || input.startsWith("s")) {
       text = "";
       start = 0;
       end = 0;
     }
   }
   const prefix = text.slice(0, start);
-  if (!paste && operator && prefix.endsWith(input)) return;
+  if (!paste && (operator || (input === "√" && start === end)) && prefix.endsWith(input)) return;
   const before = prefix.trimEnd();
-  const operandStart = before === "" || /[+*/(-]$/.test(before);
+  const operandStart = before === "" || /[+*/(^√-]$/.test(before);
   if (!paste && input === "." && operandStart && !/[0-9][eE][+-]$/.test(before))
     input = "0.";
   return {

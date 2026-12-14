@@ -86,7 +86,7 @@ type Error struct {
 ```
 
 ErrorKind is a distinct type with named kinds InvalidExpression,
-ExpressionTooLong, ExpressionTooDeep, DivisionByZero, and NumericOutOfRange.
+ExpressionTooLong, ExpressionTooDeep, DivisionByZero, NumericOutOfRange, and MathError.
 Error implements Go's error interface. HTTP maps kinds to the agreed public
 codes and statuses; it does not match message text.
 
@@ -122,7 +122,7 @@ do not require source positions under the current contract.
 
 Use a small tokenizer retaining the source information needed for UTF-8 byte
 positions. Do not collapse whitespace to join numeric tokens. The private Pratt
-parser uses prefix/infix handling and precedence values to construct the Number,
+parser uses prefix, infix, and postfix handling to construct the Number,
 Unary, and Binary forms; it does not evaluate arithmetic.
 
 The prefix handler must enforce at most one direct unary sign. Reject `--3`
@@ -141,7 +141,10 @@ highest to lowest is:
 
 | Form | Grouping rule |
 | --- | --- |
-| Unary `+` and `-` | Apply to their operand before surrounding binary operations. Only one sign directly before a number or parenthesized expression is allowed. |
+| Square root | `sqrt(...)` takes its grouped argument. Bare `√` consumes one number or parenthesized expression. |
+| Postfix `%` | Applies to the preceding operand before exponentiation. |
+| Binary `^` | Groups left to right. Its exponent may have one unary sign. |
+| Unary `+` and `-` | A leading sign applies after power and before multiplication or division. |
 | Binary `*` and `/` | Same precedence; associate left to right. |
 | Binary `+` and `-` | Same precedence; associate left to right. |
 
@@ -189,7 +192,8 @@ without an error. `1 / (1e-300 * 1e-300)` then fails because its evaluated divis
 is zero. These rules apply in the domain before HTTP result serialization.
 
 The HTTP adapter normalizes successful zero results to JSON `0`. The frontend retains and displays `0`. Numeric failures use the
-application codes `DIVISION_BY_ZERO` or `NUMERIC_OUT_OF_RANGE`, mapped by HTTP
+application codes `DIVISION_BY_ZERO`, `NUMERIC_OUT_OF_RANGE`, or
+[`MATH_ERROR`](adr/0040-math-error.md), mapped by HTTP
 to 422 Unprocessable Content.
 
 ## Calculation limits
@@ -313,14 +317,11 @@ Small changes to syntax recognition, parser rules, operation types, evaluation
 dispatch, documentation, and tests are allowed. Registration alone, with no
 parser or evaluator changes, is not required.
 
-For example, exponentiation can reuse the binary-expression form while adding
-an operation and parsing rules. A square-root function may need function-call
-syntax and an appropriate representation. Introduce that representation when
-its semantics are agreed, rather than implementing general function calls now.
-
-Percentage requires a separate semantic decision: interpreting `10%` as `0.1`
-is local, whereas interpreting `200 + 10%` as `220` depends on the enclosing
-operation. The latter cannot be promised as an isolated unary-operation change.
+Exponentiation fits the binary form. Both square-root spellings build the
+same unary form. Percent remains identifiable to an enclosing addition or
+subtraction through grouping and unary signs, so `200 + -10%` gives 180.
+The [advanced operations design](advanced-operations.md) records the operand
+rules and the parser and evaluator changes.
 
 ## Verification implication
 

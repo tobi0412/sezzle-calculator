@@ -132,8 +132,9 @@ HEAD responses have no body, even for an error status.
 | 422 Unprocessable Content | `INVALID_EXPRESSION` | Empty expression or invalid syntax. |
 | 422 Unprocessable Content | `EXPRESSION_TOO_LONG` | Decoded expression byte limit exceeded. |
 | 422 Unprocessable Content | `EXPRESSION_TOO_DEEP` | Parentheses nesting limit exceeded. |
-| 422 Unprocessable Content | `DIVISION_BY_ZERO` | Evaluated divisor is positive or negative zero. |
-| 422 Unprocessable Content | `NUMERIC_OUT_OF_RANGE` | Literal overflow or a non-finite arithmetic result. |
+| 422 Unprocessable Content | `DIVISION_BY_ZERO` | Evaluated divisor is positive or negative zero, including the reciprocal required by zero to a negative power. |
+| 422 Unprocessable Content | `NUMERIC_OUT_OF_RANGE` | A numeric literal or arithmetic step overflows float64. |
+| 422 Unprocessable Content | `MATH_ERROR` | An operation is undefined in this calculator. Examples include the square root of a negative argument and zero raised to zero. [ADR 0040](adr/0040-math-error.md) |
 | 500 Internal Server Error | `INTERNAL_ERROR` | Unexpected server failure; use a generic public message without internal exception details. |
 
 ### Optional syntax position

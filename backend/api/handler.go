@@ -84,7 +84,14 @@ func Handler(calculate func(string) (float64, error)) http.Handler {
 	})
 }
 
-var codes = map[calculator.ErrorKind]string{calculator.InvalidExpression: "INVALID_EXPRESSION", calculator.ExpressionTooLong: "EXPRESSION_TOO_LONG", calculator.ExpressionTooDeep: "EXPRESSION_TOO_DEEP", calculator.DivisionByZero: "DIVISION_BY_ZERO", calculator.NumericOutOfRange: "NUMERIC_OUT_OF_RANGE"}
+var codes = map[calculator.ErrorKind]string{
+	calculator.InvalidExpression: "INVALID_EXPRESSION",
+	calculator.ExpressionTooLong: "EXPRESSION_TOO_LONG",
+	calculator.ExpressionTooDeep: "EXPRESSION_TOO_DEEP",
+	calculator.DivisionByZero:    "DIVISION_BY_ZERO",
+	calculator.NumericOutOfRange: "NUMERIC_OUT_OF_RANGE",
+	calculator.MathError:         "MATH_ERROR",
+}
 
 func decodeExpression(body []byte) (string, bool) {
 	if !utf8.Valid(body) {

@@ -9,6 +9,44 @@ import {
 import { Calculator } from "./Calculator";
 import type { Outcome } from "./api";
 afterEach(cleanup);
+
+it("submits visible advanced operators from keypad and keyboard", async () => {
+  const { calls, field, button, change, key, finish } = setup();
+  change("5+4");
+  key("Enter");
+  await finish(0, { kind: "success", result: 9 });
+  key("√");
+  expect(field).toHaveProperty("value", "√(9)");
+  fireEvent.click(button("Power"));
+  key("2");
+  fireEvent.click(button("Percent"));
+  key("%");
+  expect(field).toHaveProperty("value", "√(9)^2%");
+  expect(calls).toHaveLength(1);
+  key("Enter");
+  expect(calls[1].text).toBe("√(9)^2%");
+});
+
+it("exits continuation on a modified navigation key", async () => {
+  const { field, button, change, key, finish } = setup();
+  change("5+4");
+  key("Enter");
+  await finish(0, { kind: "success", result: 9 });
+  fireEvent.keyDown(field, { key: "ArrowLeft", metaKey: true });
+  field.setSelectionRange(0, 0);
+  fireEvent.click(button("Square root"));
+  expect(field.value).toBe("√5+4");
+});
+
+it("places the caret after a lone radical for an end-of-input error", async () => {
+  const { field, button, key, finish } = setup();
+  fireEvent.click(button("Square root"));
+  key("Enter");
+  field.setSelectionRange(0, 0);
+  await finish(0, { kind: "rejection", status: 422, code: "INVALID_EXPRESSION", message: "Expected an operand.", position: 3 });
+  expect(field).toHaveProperty("selectionStart", 1);
+  expect(field).toHaveProperty("selectionEnd", 1);
+});
 function setup() {
   const calls: {
     text: string;
@@ -20,7 +58,7 @@ function setup() {
       new Promise<Outcome>((resolve) => calls.push({ text, signal, resolve })),
   );
   render(<Calculator request={request} />);
-  const field = screen.getByRole("textbox");
+  const field = screen.getByRole<HTMLTextAreaElement>("textbox");
   const button = (name: string) => screen.getByRole("button", { name });
   const change = (text: string) =>
     fireEvent.change(field, { target: { value: text } });

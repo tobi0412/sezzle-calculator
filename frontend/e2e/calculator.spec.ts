@@ -2,6 +2,31 @@ import { test, expect } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
+
+test("committed IME operators continue from the answer once", async ({ page }) => {
+  const ime = await page.context().newCDPSession(page);
+  const input = page.getByRole("textbox");
+  for (const [operator, expected] of [["√", "√(9)"], ["^", "9^"]]) {
+    await input.fill("5+4");
+    await input.press("Enter");
+    await expect(page.locator("output")).toHaveText("9");
+    await ime.send("Input.imeSetComposition", { text: "x", selectionStart: 1, selectionEnd: 1 });
+    await ime.send("Input.insertText", { text: operator });
+    await expect(input).toHaveValue(expected);
+  }
+});
+
+test("mobile keypad applies a percentage adjustment and takes the root of the result", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  const press = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  for (const key of ["2", "0", "0", "+", "1", "0", "Percent", "="]) await press(key);
+  await expect(page.locator("output")).toHaveText("220");
+  await press("Square root");
+  await expect(page.getByRole("textbox")).toHaveValue("√(220)");
+  await expect(page.locator("output")).toHaveText("—");
+  await press("=");
+  await expect(page.locator("output")).toHaveText("14.8323969742");
+});
 test("a compound expression and repeated equals use the visible input", async ({
   page,
 }) => {

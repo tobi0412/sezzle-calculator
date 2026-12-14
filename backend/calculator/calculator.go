@@ -11,6 +11,7 @@ const (
 	ExpressionTooDeep
 	DivisionByZero
 	NumericOutOfRange
+	MathError
 )
 
 type Error struct {
@@ -27,7 +28,10 @@ type number float64
 
 func (n number) value() (float64, error) { return float64(n), nil }
 
-type unaryOp byte
+type unaryOp rune
+
+const squareRoot unaryOp = '√'
+
 type binaryOp byte
 type unary struct {
 	op      unaryOp
@@ -40,10 +44,39 @@ type binary struct {
 
 func (n unary) value() (float64, error) {
 	v, err := n.operand.value()
-	if n.op == '-' {
-		v = -v
+	if err != nil {
+		return 0, err
 	}
-	return v, err
+	switch n.op {
+	case '+':
+		return v, nil
+	case '-':
+		return -v, nil
+	case '%':
+		return v / 100, nil
+	case squareRoot:
+		if v < 0 {
+			return 0, &Error{Kind: MathError, Message: "Square root requires a nonnegative argument."}
+		}
+		return math.Sqrt(v), nil
+	default:
+		panic("invalid unary operator")
+	}
+}
+
+func isPercentage(expr expression) bool {
+	n, ok := expr.(unary)
+	if !ok {
+		return false
+	}
+	switch n.op {
+	case '%':
+		return true
+	case '+', '-':
+		return isPercentage(n.operand)
+	default:
+		return false
+	}
 }
 func (n binary) value() (float64, error) {
 	a, err := n.left.value()
@@ -55,6 +88,12 @@ func (n binary) value() (float64, error) {
 		return 0, err
 	}
 	var result float64
+	if (n.op == '+' || n.op == '-') && isPercentage(n.right) {
+		b, err = finite(a * b)
+		if err != nil {
+			return 0, err
+		}
+	}
 	switch n.op {
 	case '+':
 		result = a + b
@@ -67,9 +106,23 @@ func (n binary) value() (float64, error) {
 			return 0, &Error{Kind: DivisionByZero, Message: "Cannot divide by zero."}
 		}
 		result = a / b
+	case '^':
+		switch {
+		case a == 0 && b == 0:
+			return 0, &Error{Kind: MathError, Message: "Zero raised to zero is undefined."}
+		case a == 0 && b < 0:
+			return 0, &Error{Kind: DivisionByZero, Message: "Cannot raise zero to a negative power."}
+		case a < 0 && b != math.Trunc(b):
+			return 0, &Error{Kind: MathError, Message: "A negative base requires an integer exponent."}
+		}
+		result = math.Pow(a, b)
 	default:
 		panic("invalid binary operator")
 	}
+	return finite(result)
+}
+
+func finite(result float64) (float64, error) {
 	if math.IsInf(result, 0) || math.IsNaN(result) {
 		return 0, &Error{Kind: NumericOutOfRange, Message: "Result is outside the numeric range."}
 	}

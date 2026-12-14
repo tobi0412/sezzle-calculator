@@ -40,7 +40,7 @@ it("uses the retained value for continuation and treats paste as a single edit",
   expect(insert("3-", 2, 2, "-", undefined)).toBeUndefined();
 });
 it("inserts a visible leading zero only at operand start", () => {
-  for (const prefix of ["", "2*", "-", "( ", "2 + "])
+  for (const prefix of ["", "2*", "-", "( ", "2 + ", "2^", "√"])
     expect(
       insert(prefix, prefix.length, prefix.length, ".", undefined)?.text,
     ).toBe(prefix + "0.");
@@ -51,4 +51,16 @@ it("inserts a visible leading zero only at operand start", () => {
     caret: 4,
   });
   expect(insert("", 0, 0, ".5", undefined, true)?.text).toBe(".5");
+});
+
+it("continues with advanced keys using the lossless operand", () => {
+  expect(insert("1/3", 3, 3, "√", 1 / 3)?.text).toBe("√(0.3333333333333333)");
+  expect(insert("1-3", 3, 3, "^", -2)?.text).toBe("(-2)^");
+  expect(insert("1-3", 3, 3, "%", -2)?.text).toBe("(-2)%");
+  expect(insert("1-3", 3, 3, "√", -2)?.text).toBe("√(-2)");
+  expect(insert("9", 1, 1, "s", 9)?.text).toBe("s");
+  expect(insert("9", 1, 1, "√", 9, true)?.text).toBe("√");
+  expect(insert("√(16)", 1, 5, "√", undefined)).toEqual({ text: "√√", caret: 2 });
+  expect(insert("10%", 3, 3, "%", undefined)).toBeUndefined();
+  expect(insert("10%", 3, 3, "%", undefined, true)?.text).toBe("10%%");
 });

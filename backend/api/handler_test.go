@@ -55,7 +55,14 @@ func TestInvalidTransportSkipsCalculation(t *testing.T) {
 	}
 }
 func TestMappings(t *testing.T) {
-	for kind, code := range codes {
+	for kind, code := range map[calculator.ErrorKind]string{
+		calculator.InvalidExpression: "INVALID_EXPRESSION",
+		calculator.ExpressionTooLong: "EXPRESSION_TOO_LONG",
+		calculator.ExpressionTooDeep: "EXPRESSION_TOO_DEEP",
+		calculator.DivisionByZero:    "DIVISION_BY_ZERO",
+		calculator.NumericOutOfRange: "NUMERIC_OUT_OF_RANGE",
+		calculator.MathError:         "MATH_ERROR",
+	} {
 		pos := 0
 		calls := 0
 		h := Handler(func(s string) (float64, error) {
@@ -94,7 +101,7 @@ func TestCalculatorIntegration(t *testing.T) {
 		expr   string
 		status int
 		code   string
-	}{{"2+3*4", 200, ""}, {"2 +", 422, "INVALID_EXPRESSION"}, {"1/0", 422, "DIVISION_BY_ZERO"}, {strings.Repeat("1", 1025), 422, "EXPRESSION_TOO_LONG"}} {
+	}{{"2+3*4", 200, ""}, {"2 +", 422, "INVALID_EXPRESSION"}, {"1/0", 422, "DIVISION_BY_ZERO"}, {"√(-1)", 422, "MATH_ERROR"}, {strings.Repeat("1", 1025), 422, "EXPRESSION_TOO_LONG"}} {
 		body, _ := json.Marshal(map[string]string{"expression": c.expr})
 		r := invoke(h, "POST", "/api/calculations", "application/json", string(body))
 		if c.status == 200 {

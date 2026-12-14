@@ -22,6 +22,7 @@ const statuses = new Map<string, number>([
     "EXPRESSION_TOO_DEEP",
     "DIVISION_BY_ZERO",
     "NUMERIC_OUT_OF_RANGE",
+    "MATH_ERROR",
   ].map((code): [string, number] => [code, 422]),
 ]);
 export async function calculate(

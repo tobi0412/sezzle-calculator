@@ -4,6 +4,11 @@ A React and TypeScript expression editor backed by a Go calculation service.
 Type `2+3*4` and press Enter to get `14`. After a result, an operator continues
 from its full value and a digit starts a new expression.
 
+Use `^` for powers, `√9` or `sqrt(9)` for square roots, and `%` for
+percentages. `200 + 10%` returns `220`, while `200 + 10% * 2` returns
+`200.2`. Powers group left to right, so `2^3^2` gives `64`. Use `2^(3^2)`
+for `512`. [Advanced operations and examples](docs/advanced-operations.md)
+
 ## Run from a fresh clone
 
 From the repository root, with Docker Engine and Docker Compose running:
@@ -45,13 +50,15 @@ Go on port 8080. For a production-style local build, run `npm run build` in
 ```sh
 curl -sS http://localhost:8080/api/calculations \
   -H 'Content-Type: application/json' \
-  -d '{"expression":"(2+3)*4"}'
+  -d '{"expression":"sqrt(16) + 2^3"}'
 ```
 
-A successful response is `200 OK` with `{"result":20}`. Division by zero returns
+A successful response is `200 OK` with `{"result":12}`. Division by zero returns
 `422 Unprocessable Content` with code `DIVISION_BY_ZERO`. Syntax errors can
 include a UTF-8 byte position within the submitted expression. The service
 accepts one expression per request and stores no calculations.
+An undefined operation such as `sqrt(-1)` or `0^0` returns
+`422 Unprocessable Content` with code `MATH_ERROR`.
 
 The pure Go calculator builds a private expression tree before evaluating it.
 The HTTP adapter validates and translates requests and errors. The frontend API

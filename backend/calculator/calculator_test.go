@@ -16,6 +16,17 @@ func TestCalculate(t *testing.T) {
 		"0.1+0.2": 0.30000000000000004, "1/3*3": 1, "1/1e-300": 9.999999999999999e299,
 		"1" + strings.Repeat(" ", 1023): 1, strings.Repeat("(", 64) + "1" + strings.Repeat(")", 64): 1,
 		strings.Repeat("1+", 511) + "1": 512,
+		"-2^2":                          -4, "(-2)^2": 4, "2^-2": 0.25, "2^-2^2": 0.0625,
+		"2^3^2": 64, "2^(3^2)": 512, "2*3^2": 18, "(-2)^3": -8,
+		"2^0": 1, "10^-400": 0, "2^1e+1": 1024, "4^50%": 2, "(2^10)%": 10.24,
+		"10%": 0.1, "200*10%": 20, "200/10%": 2000, "200+10%": 220,
+		"200-10%": 180, "200+(10%)": 220, "200+10%*2": 200.2, "200+(10*2)%": 240,
+		"200+10%-10%": 198, "200+-10%": 180, "200+(-10)%": 180, "200+(-10%*1)": 199.9,
+		"200+(10%/2)": 200.05, "(10%)%": 0.001, "0+10%": 0,
+		"√9+7": 10, "√(9+7)": 4, "sqrt(9+7)": 4, "√9%": 0.03, "√(9%)": 0.3,
+		"sqrt(0)": 0, "sqrt(-0)": 0, "√((-3)^2)": 3, "2*√9": 6, "2*sqrt (9)": 6,
+		"√9" + strings.Repeat(" ", 1020):                             3,
+		strings.Repeat("sqrt(", 64) + "√1" + strings.Repeat(")", 64): 1,
 	}
 	for expr, want := range cases {
 		got, err := Calculate(expr)
@@ -26,6 +37,10 @@ func TestCalculate(t *testing.T) {
 	got, err := Calculate("-0")
 	if err != nil || !math.Signbit(got) {
 		t.Fatal("domain lost signed zero", err)
+	}
+	got, err = Calculate("2^10%")
+	if err != nil || math.Abs(got-1.0717734625362931) > 1e-15 {
+		t.Fatalf("fractional exponent: got %g, %v", got, err)
 	}
 }
 func TestFailures(t *testing.T) {
@@ -41,6 +56,17 @@ func TestFailures(t *testing.T) {
 		{"(2", InvalidExpression, 2}, {"2)", InvalidExpression, 1}, {"1/0 +", InvalidExpression, 5},
 		{"1/(-0)", DivisionByZero, -1}, {"1/(1e-300*1e-300)", DivisionByZero, -1}, {"1e309", NumericOutOfRange, -1}, {"1e308*2*0", NumericOutOfRange, -1},
 		{strings.Repeat("(", 65), ExpressionTooDeep, -1}, {strings.Repeat("é", 513), ExpressionTooLong, -1},
+		{"0^0", MathError, -1}, {"(-0)^0", MathError, -1}, {"(2-2)^(3-3)", MathError, -1},
+		{"(-8)^(1/3)", MathError, -1}, {"0^-2", DivisionByZero, -1}, {"10^400", NumericOutOfRange, -1},
+		{"sqrt(-1)", MathError, -1}, {"√(-1)", MathError, -1}, {"√(-3)^2", MathError, -1},
+		{"sqrt(1-2)", MathError, -1}, {"sqrt(1e308*1e308)", NumericOutOfRange, -1}, {"sqrt(1/0)", DivisionByZero, -1},
+		{"1e308-200%", NumericOutOfRange, -1}, {"sqrt(-1", InvalidExpression, 7},
+		{"√", InvalidExpression, 3}, {"2√9", InvalidExpression, 1}, {"2sqrt(9)", InvalidExpression, 1},
+		{"sqrt9", InvalidExpression, 4}, {"sqrt()", InvalidExpression, 5}, {"√-9", InvalidExpression, 3},
+		{"10%%", InvalidExpression, 3}, {"%2", InvalidExpression, 0}, {"2^^3", InvalidExpression, 2},
+		{"2^--3", InvalidExpression, 3}, {"2^", InvalidExpression, 2}, {"√9+💥", InvalidExpression, 5},
+		{"√9" + strings.Repeat(" ", 1021), ExpressionTooLong, -1},
+		{strings.Repeat("sqrt(", 64) + "√(1)" + strings.Repeat(")", 64), ExpressionTooDeep, -1},
 	} {
 		_, err := Calculate(c.s)
 		var e *Error
@@ -58,7 +84,7 @@ func TestFailures(t *testing.T) {
 	}
 }
 func FuzzCalculate(f *testing.F) {
-	for _, s := range []string{"", "2+-3", "2+", "1e309", "é", "-0", "1/(2-2)"} {
+	for _, s := range []string{"", "2+-3", "2+", "1e309", "é", "-0", "1/(2-2)", "√9+sqrt(2)", "2^-2^2", "200+-10%", "(10%)%"} {
 		f.Add(s)
 	}
 	f.Fuzz(func(t *testing.T, s string) {

@@ -61,6 +61,16 @@ numeric value does not make continuation automatically active again. Leaving
 the mode without changing text does not clear displayed feedback; an actual
 text change does, under ADR 0027. Obsolete successes cannot activate the mode.
 
+### Powers, percentages, and square roots
+
+The square-root key wraps the full retained result in continuation mode.
+After `5+4 = 9`, pressing `√` shows `√(9)`. Pressing equals submits it.
+Typing the radical character has the same effect. Typing `sqrt(16)` after
+a result starts that fresh expression. In ordinary editing the key inserts a
+literal `√`. Power and percent append to the full retained operand. From 9
+they produce `9^` and `9%`, respectively. Each edit waits for submission.
+[ADR 0039](adr/0039-square-root-entry.md)
+
 ### Parentheses, minus, paste, and explicit editing
 
 While continuation is active, either parenthesis or an accepted paste starts

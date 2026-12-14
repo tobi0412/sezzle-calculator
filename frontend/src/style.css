@@ -203,6 +203,10 @@ output {
   background: var(--operator);
 }
 
+.keys [data-key="0"] {
+  grid-column: span 2;
+}
+
 .keys .utility {
   background: #e8edfb;
   font: 650 1rem / 1.1 var(--interface);

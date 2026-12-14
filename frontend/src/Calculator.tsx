@@ -3,9 +3,13 @@ import { calculate } from "./api";
 import { display, insert, selectionFor } from "./editor";
 
 const keys = [
+  "√",
+  "^",
+  "%",
+  "⌫",
   "(",
   ")",
-  "⌫",
+  "Clear",
   "/",
   "7",
   "8",
@@ -19,21 +23,23 @@ const keys = [
   "2",
   "3",
   "+",
-  "Clear",
   "0",
   ".",
   "=",
 ];
 const keyAppearance: Partial<
-  Record<string, { variant: "operator" | "utility" | "equals"; symbol?: string }>
+  Record<string, { variant: "operator" | "utility" | "equals"; symbol?: string; label?: string }>
 > = {
+  "^": { variant: "operator", label: "Power" },
+  "√": { variant: "operator", label: "Square root" },
+  "%": { variant: "operator", label: "Percent" },
   "*": { variant: "operator", symbol: "×" },
   "/": { variant: "operator", symbol: "÷" },
   "-": { variant: "operator", symbol: "−" },
   "+": { variant: "operator" },
   "(": { variant: "utility" },
   ")": { variant: "utility" },
-  "⌫": { variant: "utility" },
+  "⌫": { variant: "utility", label: "Backspace" },
   Clear: { variant: "utility" },
   "=": { variant: "equals" },
 };
@@ -53,6 +59,13 @@ export function Calculator({
   const active = useRef<AbortController | null>(null);
   const retained = useRef<number | undefined>(undefined);
   const continuing = useRef(false);
+  // An IME previews text in the field before committing the final characters.
+  const composition = useRef<{
+    text: string;
+    start: number;
+    end: number;
+    answer?: number;
+  } | null>(null);
   const selection = useRef<[number, number] | undefined>(undefined);
   useEffect(
     () => () => {
@@ -227,6 +240,27 @@ export function Calculator({
             onChange={(e) => {
               if (!applyingEdit.current) update(e.target.value);
             }}
+            onCompositionStart={({ currentTarget }) => {
+              composition.current = {
+                text,
+                start: currentTarget.selectionStart,
+                end: currentTarget.selectionEnd,
+                answer: continuing.current ? retained.current : undefined,
+              };
+            }}
+            onCompositionEnd={({ data }) => {
+              const original = composition.current;
+              composition.current = null;
+              if (!original) return;
+              if (!data) {
+                continuing.current = original.answer !== undefined;
+                return;
+              }
+              const change = insert(
+                original.text, original.start, original.end, data, original.answer,
+              );
+              replaceText(change?.text ?? original.text, change?.caret ?? original.start);
+            }}
             onPaste={(e) => {
               e.preventDefault();
               edit(e.clipboardData.getData("text/plain"), true);
@@ -235,6 +269,7 @@ export function Calculator({
               const input = e.data;
               if (
                 !applyingEdit.current &&
+                !composition.current &&
                 input &&
                 !(e.nativeEvent instanceof CompositionEvent)
               ) {
@@ -250,10 +285,6 @@ export function Calculator({
                 void submit();
                 return;
               }
-              if (e.metaKey || e.ctrlKey) {
-                if (e.key.toLowerCase() === "a") continuing.current = false;
-                return;
-              }
               if (
                 [
                   "ArrowLeft",
@@ -267,6 +298,10 @@ export function Calculator({
                 ].includes(e.key)
               )
                 continuing.current = false;
+              if (e.metaKey || e.ctrlKey) {
+                if (e.key.toLowerCase() === "a") continuing.current = false;
+                return;
+              }
               if (e.key.length === 1 && !e.altKey) {
                 e.preventDefault();
                 edit(e.key);
@@ -298,7 +333,8 @@ export function Calculator({
               key={key}
               type="button"
               disabled={key === "=" && feedback.kind === "pending"}
-              aria-label={key === "⌫" ? "Backspace" : key}
+              aria-label={keyAppearance[key]?.label ?? key}
+              data-key={key}
               className={keyAppearance[key]?.variant}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => press(key)}
